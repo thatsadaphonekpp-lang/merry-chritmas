@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas • ສຸກສັນວັນຄຣິສມາສ</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lao & Latin Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-midnight: #061412;
+      --bg-pine: #0b2621;
+      --gold: #f4c95d;
+      --gold-soft: #fde68a;
+    }
+
+    body {
+      font-family: "Noto Sans Lao", "Phetsarath OT", "Inter", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(244, 201, 93, 0.14), transparent 36%),
+        radial-gradient(circle at 18% 78%, rgba(20, 83, 68, 0.45), transparent 48%),
+        radial-gradient(circle at 85% 72%, rgba(153, 27, 27, 0.22), transparent 45%),
+        linear-gradient(170deg, #040d0c 0%, #09221d 52%, #051311 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: "Playfair Display", "Noto Sans Lao", serif;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(9, 32, 27, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(244, 201, 93, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Star topper pulse */
+    @keyframes starGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.9)) drop-shadow(0 0 24px rgba(245, 158, 11, 0.65));
+        transform: scale(1) rotate(0deg);
+      }
+      50% {
+        filter: drop-shadow(0 0 18px rgba(254, 240, 138, 1)) drop-shadow(0 0 38px rgba(245, 158, 11, 0.9));
+        transform: scale(1.07) rotate(3deg);
+      }
+    }
+
+    .star-topper {
+      transform-origin: center;
+      animation: starGlow 3.2s ease-in-out infinite;
+    }
+
+    /* Fairy lights twinkle */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .fairy-light {
+      animation: twinkle var(--dur, 2.4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Interactive ornaments */
+    .ornament {
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .ornament:hover,
+    .ornament:focus-visible {
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.9));
+      outline: none;
+    }
+
+    /* Subtle snow canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Toast transition */
+    .toast-enter {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Gentle Falling Snow Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Container -->
+  <div class="relative z-10 max-w-5xl mx-auto px-4 py-5 sm:py-8 flex flex-col gap-6">
+    <!-- Top Utility Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-300 text-lg">
+          ✦
+        </span>
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-amber-300/80 font-medium" data-i18n="eyebrow">
+            Holiday Greeting Card
+          </p>
+          <h1 class="font-display text-lg sm:text-xl font-semibold text-amber-50 leading-tight" data-i18n="brandTitle">
+            ກາດອວຍພອນຄຣິສມາສ
+          </h1>
+        </div>
+      </div>
+
+      <!-- Controls: Language, Music, Customize -->
+      <div class="flex items-center gap-2">
+        <button
+          id="lang-toggle"
+          type="button"
+          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium glass-panel hover:border-amber-300/50 text-amber-100 transition active:scale-95"
+          aria-label="Switch language between Lao and English"
+        >
+          EN / ລາວ
+        </button>
+
+        <button
+          id="music-toggle"
+          type="button"
+          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium glass-panel hover:border-amber-300/50 text-amber-100 transition active:scale-95 flex items-center gap-1.5"
+          aria-pressed="false"
+        >
+          <span id="music-icon">♪</span>
+          <span id="music-label" data-i18n="musicOff">ເພງ: ປິດ</span>
+        </button>
+
+        <button
+          id="open-editor-btn"
+          type="button"
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-yellow-300 text-emerald-950 shadow-lg shadow-amber-500/20 hover:brightness-105 transition active:scale-95"
+          data-i18n="customizeBtn"
+        >
+          ແກ້ໄຂກາດ
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <!-- Interactive Christmas Tree Stage -->
+      <section class="lg:col-span-7 relative flex flex-col items-center">
+        <div class="w-full glass-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+          <!-- Subtle ambient glow behind tree -->
+          <div
+            class="absolute -top-10 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"
+            aria-hidden="true"
+          ></div>
+
+          <div class="flex items-center justify-between text-xs text-emerald-100/75 mb-2 px-1">
+            <span data-i18n="tapHint">ແຕະ ຫຼື ຊີ້ທີ່ລູກບານເພື່ອອ່ານຄຳອວຍພອນ</span>
+            <span class="text-amber-300/90" id="light-mode-label" data-i18n="lightsOn">ໄຟກະພິບ: ເປີດ</span>
+          </div>
+
+          <!-- SVG Christmas Tree -->
+          <svg
+            id="christmas-tree"
+            viewBox="0 0 420 500"
+            class="w-full max-w-[440px] mx-auto h-auto select-none"
+            role="img"
+            aria-label="Interactive glowing Christmas tree with ornaments"
+          >
+            <defs>
+              <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#196f55" />
+                <stop offset="100%" stop-color="#0b3b2d" />
+              </linearGradient>
+              <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#145c47" />
+                <stop offset="100%" stop-color="#082e23" />
+              </linearGradient>
+              <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#4a2c18" />
+                <stop offset="50%" stop-color="#7c4a27" />
+                <stop offset="100%" stop-color="#382011" />
+              </linearGradient>
+              <radialGradient id="goldStarGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#fffbeb" />
+                <stop offset="45%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#d97706" />
+              </radialGradient>
+              <radialGradient id="groundGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(244, 201, 93, 0.35)" />
+                <stop offset="100%" stop-color="rgba(244, 201, 93, 0)" />
+              </radialGradient>
+            </defs>
+
+            <!-- Ground glow & snow mound -->
+            <ellipse cx="210" cy="466" rx="165" ry="24" fill="url(#groundGlow)" />
+            <path d="M48 462 Q210 434 372 462 Q355 486 210 488 Q65 486 48 462 Z" fill="#dff3ee" opacity="0.92" />
+
+            <!-- Trunk -->
+            <rect x="184" y="405" width="52" height="54" rx="6" fill="url(#trunkGrad)" />
+
+            <!-- Layered Pine Boughs -->
+            <polygon points="210,248 76,416 344,416" fill="url(#treeGrad2)" />
+            <polygon points="210,174 96,334 324,334" fill="url(#treeGrad1)" />
+            <polygon points="210,104 118,248 302,248" fill="url(#treeGrad2)" />
+            <polygon points="210,58 144,166 276,166" fill="url(#treeGrad1)" />
+
+            <!-- Soft Gold Garland Ribbons -->
+            <path
+              d="M158 156 Q210 182 264 152"
+              fill="none"
+              stroke="rgba(253, 230, 138, 0.45)"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              d="M132 238 Q210 276 292 232"
+              fill="none"
+              stroke="rgba(253, 230, 138, 0.4)"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M108 324 Q210 370 316 318"
+              fill="none"
+              stroke="rgba(253, 230, 138, 0.35)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M88 406 Q210 448 334 402"
+              fill="none"
+              stroke="rgba(253, 230, 138, 0.32)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+
+            <!-- Fairy Lights Layer (populated by JS) -->
+            <g id="fairy-lights-layer"></g>
+
+            <!-- Interactive Ornaments Layer (populated by JS) -->
+            <g id="ornaments-layer"></g>
+
+            <!-- Golden Star Topper -->
+            <g class="star-topper" id="star-topper" style="cursor: pointer;" tabindex="0" role="button">
+              <polygon
+                points="210,16 223,44 254,48 231,69 237,100 210,84 183,100 189,69 166,48 197,44"
+                fill="url(#goldStarGrad)"
+                stroke="#fef08a"
+                stroke-width="1.5"
+              />
+            </g>
+
+            <!-- Small Gift Boxes under tree -->
+            <g transform="translate(114, 434)">
+              <rect x="0" y="6" width="38" height="30" rx="4" fill="#dc2626" />
+              <rect x="16" y="6" width="6" height="30" fill="#fde047" />
+              <rect x="0" y="18" width="38" height="5" fill="#fde047" />
+            </g>
+            <g transform="translate(266, 438)">
+              <rect x="0" y="4" width="34" height="26" rx="4" fill="#eab308" />
+              <rect x="14" y="4" width="6" height="26" fill="#065f46" />
+            </g>
+          </svg>
+
+          <!-- Ornament Wish Callout -->
+          <div
+            id="wish-callout"
+            class="mt-3 rounded-2xl bg-emerald-950/75 border border-amber-300/25 px-4 py-3 text-center transition"
+          >
+            <p id="wish-title" class="text-xs uppercase tracking-wider text-amber-300 font-semibold">
+              ✦ ຄຳອວຍພອນຈາກດວງດາວ
+            </p>
+            <p id="wish-text" class="text-sm sm:text-base text-amber-50/95 mt-0.5">
+              ຂໍໃຫ້ປີນີ້ເຕັມໄປດ້ວຍຄວາມສຸກ, ສຸຂະພາບແຂງແຮງ ແລະ ແສງສະຫວ່າງທີ່ອົບອຸ່ນ.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Greeting Card & Share Panel -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+        <article class="glass-panel rounded-3xl p-6 sm:p-7 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="text-xs uppercase tracking-[0.2em] text-amber-300/90 font-semibold" data-i18n="cardBadge">
+              Season's Greetings
+            </span>
+            <button
+              id="toggle-lights-btn"
+              type="button"
+              class="text-xs px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-amber-300/20 text-amber-100 transition"
+              data-i18n="toggleLights"
+            >
+              ປິດ/ເປີດໄຟ
+            </button>
+          </div>
+
+          <p class="text-sm text-emerald-100/80" data-i18n="toLabel">ເຖິງ:</p>
+          <h2 id="display-recipient" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mt-0.5 break-words">
+            ໝູ່ເພື່ອນ ແລະ ຄອບຄົວ
+          </h2>
+
+          <p
+            id="display-message"
+            class="mt-4 text-base sm:text-lg leading-relaxed text-amber-50/95 whitespace-pre-line"
+          >
+            ສຸກສັນວັນຄຣິສມາສ ແລະ ສະຫວັດດີປີໃໝ່! ຂໍໃຫ້ທຸກມື້ເຕັມໄປດ້ວຍຮອຍຍິ້ມ, ຄວາມຮັກ ແລະ ຄວາມສຳເລັດ.
+          </p>
+
+          <div class="mt-6 pt-4 border-t border-amber-300/15 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-xs text-emerald-100/70" data-i18n="fromLabel">ຈາກ:</p>
+              <p id="display-sender" class="text-base sm:text-lg font-semibold text-amber-100">
+                ຄົນທີ່ຄິດຮອດເຈົ້າ
+              </p>
+            </div>
+            <span class="text-2xl" aria-hidden="true">🎄</span>
+          </div>
+        </article>
+
+        <!-- Share Actions (WhatsApp, Messenger, Copy Link) -->
+        <div class="glass-panel rounded-3xl p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-amber-100" data-i18n="shareTitle">ສົ່ງກາດໃຫ້ຄົນພິເສດ</h3>
+            <span class="text-xs text-emerald-200/70" data-i18n="shareSub">ອັບເດດລິ້ງອັດຕະໂນມັດ</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <a
+              id="whatsapp-share"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 font-medium text-sm transition active:scale-[0.98]"
+            >
+              <span>WhatsApp</span>
+            </a>
+
+            <a
+              id="messenger-share"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 font-medium text-sm transition active:scale-[0.98]"
+            >
+              <span>Messenger</span>
+            </a>
+          </div>
+
+          <button
+            id="copy-link-btn"
+            type="button"
+            class="w-full py-3 px-4 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-amber-200 font-medium text-sm transition active:scale-[0.98]"
+            data-i18n="copyLink"
+          >
+            ຄັດລອກລິ້ງກາດອວຍພອນ
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Customize Greeting Modal -->
+  <div
+    id="editor-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 relative">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modal-title" class="font-display text-xl font-bold text-amber-200" data-i18n="modalTitle">
+          ແກ້ໄຂກາດອວຍພອນ
+        </h2>
+        <button
+          id="close-editor-btn"
+          type="button"
+          class="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center transition"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="editor-form" class="flex flex-col gap-4">
+        <div>
+          <label for="input-recipient" class="block text-xs font-medium text-amber-100/90 mb-1.5" data-i18n="recipientLabel">
+            ຊື່ຜູ້ຮັບ (To)
+          </label>
+          <input
+            id="input-recipient"
+            type="text"
+            maxlength="60"
+            class="w-full rounded-xl bg-emerald-950/80 border border-amber-300/25 px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-amber-300"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="input-sender" class="block text-xs font-medium text-amber-100/90 mb-1.5" data-i18n="senderLabel">
+            ຊື່ຜູ້ສົ່ງ (From)
+          </label>
+          <input
+            id="input-sender"
+            type="text"
+            maxlength="60"
+            class="w-full rounded-xl bg-emerald-950/80 border border-amber-300/25 px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-amber-300"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="input-message" class="block text-xs font-medium text-amber-100/90 mb-1.5" data-i18n="messageLabel">
+            ຂໍ້ຄວາມອວຍພອນ (Message)
+          </label>
+          <textarea
+            id="input-message"
+            rows="4"
+            maxlength="320"
+            class="w-full rounded-xl bg-emerald-950/80 border border-amber-300/25 px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-amber-300 resize-none"
+            required
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            id="reset-defaults-btn"
+            class="px-4 py-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-amber-100/80 transition"
+            data-i18n="resetBtn"
+          >
+            ຄ່າເລີ່ມຕົ້ນ
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-400 to-yellow-300 text-emerald-950 shadow-md hover:brightness-105 transition"
+            data-i18n="saveShareBtn"
+          >
+            ບັນທຶກ ແລະ ສ້າງລິ້ງ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-emerald-950/95 border border-amber-300/40 text-amber-100 text-xs sm:text-sm shadow-xl opacity-0 translate-y-3 pointer-events-none transition duration-300"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- Hidden YouTube Player Container -->
+  <div
+    id="yt-player-wrapper"
+    class="fixed -bottom-40 left-0 w-1 h-1 opacity-0 pointer-events-none overflow-hidden"
+    aria-hidden="true"
+  >
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    /**
+     * Bilingual copy & default greeting state.
+     */
+    const I18N = {
+      lo: {
+        eyebrow: "ກາດອວຍພອນວັນຄຣິສມາສ",
+        brandTitle: "ຕົ້ນຄຣິສມາສແຫ່ງຄວາມສຸກ",
+        musicOff: "ເພງ: ປິດ",
+        musicOn: "ເພງ: ເປີດ",
+        customizeBtn: "ແກ້ໄຂກາດ",
+        tapHint: "ແຕະ ຫຼື ຊີ້ທີ່ລູກບານເພື່ອອ່ານຄຳອວຍພອນ",
+        lightsOn: "ໄຟກະພິບ: ເປີດ",
+        lightsOff: "ໄຟກະພິບ: ປິດ",
+        toggleLights: "ປິດ/ເປີດໄຟ",
+        cardBadge: "Season's Greetings • ອວຍພອນ",
+        toLabel: "ເຖິງ:",
+        fromLabel: "ຈາກ:",
+        shareTitle: "ສົ່ງກາດໃຫ້ຄົນພິເສດ",
+        shareSub: "ອັບເດດລິ້ງອັດຕະໂນມັດ",
+        copyLink: "ຄັດລອກລິ້ງກາດອວຍພອນ",
+        copied: "ຄັດລອກລິ້ງສຳເລັດແລ້ວ!",
+        modalTitle: "ແກ້ໄຂກາດອວຍພອນ",
+        recipientLabel: "ຊື່ຜູ້ຮັບ (To)",
+        senderLabel: "ຊື່ຜູ້ສົ່ງ (From)",
+        messageLabel: "ຂໍ້ຄວາມອວຍພອນ (Message)",
+        resetBtn: "ຄ່າເລີ່ມຕົ້ນ",
+        saveShareBtn: "ບັນທຶກ ແລະ ສ້າງລິ້ງ",
+        starWishTitle: "✦ ຄຳອວຍພອນຈາກດວງດາວ",
+        starWishText: "ຂໍໃຫ້ແສງດາວນຳພາຄວາມສຸກ, ສຸຂະພາບແຂງແຮງ ແລະ ຄວາມຫວັງດີໆມາສູ່ທ່ານຕະຫຼອດປີ.",
+        defaultRecipient: "ໝູ່ເພື່ອນ ແລະ ຄອບຄົວ",
+        defaultSender: "ຄົນທີ່ຄິດຮອດເຈົ້າ",
+        defaultMessage: "ສຸກສັນວັນຄຣິສມາສ ແລະ ສະຫວັດດີປີໃໝ່! ຂໍໃຫ້ທຸກມື້ເຕັມໄປດ້ວຍຮອຍຍິ້ມ, ຄວາມຮັກ ແລະ ຄວາມສຳເລັດ."
+      },
+      en: {
+        eyebrow: "Holiday Greeting Card",
+        brandTitle: "Glowing Christmas Tree",
+        musicOff: "Chime: Off",
+        musicOn: "Chime: On",
+        customizeBtn: "Customize",
+        tapHint: "Tap or hover ornaments for warm wishes",
+        lightsOn: "Lights: On",
+        lightsOff: "Lights: Off",
+        toggleLights: "Toggle Lights",
+        cardBadge: "Season's Greetings",
+        toLabel: "To:",
+        fromLabel: "From:",
+        shareTitle: "Send to someone special",
+        shareSub: "URL updates automatically",
+        copyLink: "Copy Greeting Link",
+        copied: "Greeting link copied!",
+        modalTitle: "Customize Greeting Card",
+        recipientLabel: "Recipient (To)",
+        senderLabel: "Sender (From)",
+        messageLabel: "Holiday Message",
+        resetBtn: "Reset",
+        saveShareBtn: "Save & Update Link",
+        starWishTitle: "✦ Wish from the Golden Star",
+        starWishText: "May this star guide you toward peace, good health, and bright moments all year long.",
+        defaultRecipient: "Friends & Family",
+        defaultSender: "Someone Thinking of You",
+        defaultMessage: "Merry Christmas & Happy New Year! Wishing you warmth, laughter, and blessings in every season."
+      }
+    };
+
+    const ORNAMENTS = [
+      { x: 182, y: 145, r: 9, color: "#ef4444", loTitle: "ລູກບານສີແດງ • ຄວາມຮັກ", loWish: "ຂໍໃຫ້ຫົວໃຈອົບອຸ່ນ ແລະ ເຕັມໄປດ້ວຍຄວາມຮັກຈາກຄົນອ້ອມຂ້າງ.", enTitle: "Crimson Bauble • Love", enWish: "May your heart stay warm and surrounded by love." },
+      { x: 242, y: 148, r: 8.5, color: "#f59e0b", loTitle: "ລູກບານສີທອງ • ໂຊກລາບ", loWish: "ຂໍໃຫ້ໂຊກດີ ແລະ ໂອກາດດີໆເຂົ້າມາຫາທ່ານຢ່າງບໍ່ຂາດສາຍ.", enTitle: "Gold Bauble • Fortune", enWish: "Wishing you bright opportunities and good fortune." },
+      { x: 152, y: 224, r: 10, color: "#38bdf8", loTitle: "ລູກບານສີຟ້າ • ຄວາມສະຫງົບ", loWish: "ຂໍໃຫ້ຈິດໃຈສະຫງົບ, ຜ່ອນຄາຍ ແລະ ນອນຫຼັບຝັນດີທຸກຄືນ.", enTitle: "Frost Bauble • Peace", enWish: "May calm skies and peaceful nights rest over your home." },
+      { x: 214, y: 212, r: 9.5, color: "#f43f5e", loTitle: "ລູກບານສີຊົມພູ • ຮອຍຍິ້ມ", loWish: "ຂໍໃຫ້ມີເຫດຜົນໃຫ້ຍິ້ມກວ້າງໆໄດ້ໃນທຸກໆມື້.", enTitle: "Rose Bauble • Joy", enWish: "May every day bring a reason to smile." },
+      { x: 274, y: 228, r: 10, color: "#eab308", loTitle: "ລູກບານສີທອງ • ຄວາມສຳເລັດ", loWish: "ຂໍໃຫ້ທຸກເປົ້າໝາຍທີ່ຕັ້ງໄວ້ປະສົບຜົນສຳເລັດດັ່ງໃຈຫວັງ.", enTitle: "Amber Bauble • Success", enWish: "May your plans bloom into lasting success." },
+      { x: 128, y: 312, r: 11, color: "#ef4444", loTitle: "ລູກບານສີແດງ • ມິດຕະພາບ", loWish: "ຂໍໃຫ້ມິດຕະພາບທີ່ດີຍັງຄົງໝັ້ນຄົງ ແລະ ຢູ່ຄຽງຂ້າງສະເໝີ.", enTitle: "Ruby Bauble • Friendship", enWish: "Here's to friendships that grow stronger every year." },
+      { x: 196, y: 306, r: 10.5, color: "#a855f7", loTitle: "ລູກບານສີມ່ວງ • ແຮງບັນດານໃຈ", loWish: "ຂໍໃຫ້ມີແຮງບັນດານໃຈໃໝ່ໆໃນການສ້າງສິ່ງດີໆ.", enTitle: "Amethyst Bauble • Wonder", enWish: "May fresh inspiration spark your next adventure." },
+      { x: 266, y: 314, r: 11, color: "#22d3ee", loTitle: "ລູກບານສີຟ້າ • ສຸຂະພາບ", loWish: "ຂໍໃຫ້ສຸຂະພາບແຂງແຮງ, ສົດຊື່ນ ແລະ ປາສະຈາກໂລກໄພ.", enTitle: "Ice Bauble • Health", enWish: "Wishing you vibrant health and steady energy." },
+      { x: 158, y: 394, r: 11.5, color: "#f59e0b", loTitle: "ລູກບານສີທອງ • ຄອບຄົວ", loWish: "ຂໍໃຫ້ຄອບຄົວເຕັມໄປດ້ວຍສຽງຫົວເລາະ ແລະ ຄວາມປອດໄພ.", enTitle: "Gilded Bauble • Family", enWish: "May your home overflow with warmth and togetherness." },
+      { x: 248, y: 396, r: 11.5, color: "#ef4444", loTitle: "ລູກບານສີແດງ • ປີໃໝ່ທີ່ສົດໃສ", loWish: "ກ້າວສູ່ປີໃໝ່ດ້ວຍຄວາມໝັ້ນໃຈ ແລະ ຄວາມຫວັງອັນສົດໃສ.", enTitle: "Scarlet Bauble • Renewal", enWish: "Step into the new year with courage and hope." }
+    ];
+
+    // App State
+    const state = {
+      lang: "lo",
+      lightsOn: true,
+      recipient: I18N.lo.defaultRecipient,
+      sender: I18N.lo.defaultSender,
+      message: I18N.lo.defaultMessage,
+      audioCtx: null,
+      musicTimer: null,
+      musicPlaying: false,
+      ytPlayer: null,
+      ytReady: false
+    };
+
+    /**
+     * Initialize YouTube Player with the requested song (LUjn3RpkcKY)
+     */
+    window.onYouTubeIframeAPIReady = function () {
+      state.ytPlayer = new YT.Player("yt-player", {
+        height: "1",
+        width: "1",
+        videoId: "LUjn3RpkcKY",
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          loop: 1,
+          playlist: "LUjn3RpkcKY",
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            state.ytReady = true;
+          },
+          onStateChange: (event) => {
+            // Keep UI synced if video ends or is paused externally
+            if (event.data === YT.PlayerState.ENDED && state.musicPlaying) {
+              state.ytPlayer.playVideo();
+            }
+          }
+        }
+      });
+    };
+
+    // DOM References
+    const el = {
+      langToggle: document.getElementById("lang-toggle"),
+      musicToggle: document.getElementById("music-toggle"),
+      musicIcon: document.getElementById("music-icon"),
+      musicLabel: document.getElementById("music-label"),
+      toggleLightsBtn: document.getElementById("toggle-lights-btn"),
+      lightModeLabel: document.getElementById("light-mode-label"),
+      fairyLayer: document.getElementById("fairy-lights-layer"),
+      ornamentsLayer: document.getElementById("ornaments-layer"),
+      starTopper: document.getElementById("star-topper"),
+      wishTitle: document.getElementById("wish-title"),
+      wishText: document.getElementById("wish-text"),
+      displayRecipient: document.getElementById("display-recipient"),
+      displaySender: document.getElementById("display-sender"),
+      displayMessage: document.getElementById("display-message"),
+      whatsappShare: document.getElementById("whatsapp-share"),
+      messengerShare: document.getElementById("messenger-share"),
+      copyLinkBtn: document.getElementById("copy-link-btn"),
+      openEditorBtn: document.getElementById("open-editor-btn"),
+      closeEditorBtn: document.getElementById("close-editor-btn"),
+      editorModal: document.getElementById("editor-modal"),
+      editorForm: document.getElementById("editor-form"),
+      inputRecipient: document.getElementById("input-recipient"),
+      inputSender: document.getElementById("input-sender"),
+      inputMessage: document.getElementById("input-message"),
+      resetDefaultsBtn: document.getElementById("reset-defaults-btn"),
+      toast: document.getElementById("toast")
+    };
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("toast-enter");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.toast.classList.remove("toast-enter");
+      }, 2400);
+    }
+
+    function buildTreeLightsAndOrnaments() {
+      const colors = ["#fde047", "#fb7185", "#38bdf8", "#4ade80", "#f59e0b"];
+      const rows = [
+        { y: 120, count: 5, span: 78 },
+        { y: 185, count: 8, span: 135 },
+        { y: 270, count: 10, span: 178 },
+        { y: 356, count: 12, span: 222 }
+      ];
+
+      el.fairyLayer.innerHTML = "";
+      rows.forEach((row, rIdx) => {
+        for (let i = 0; i < row.count; i++) {
+          const t = row.count === 1 ? 0.5 : i / (row.count - 1);
+          const x = 210 - row.span / 2 + t * row.span;
+          const curveY = row.y + Math.sin(t * Math.PI) * 16;
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("cx", x.toFixed(1));
+          c.setAttribute("cy", curveY.toFixed(1));
+          c.setAttribute("r", "3.4");
+          c.setAttribute("fill", colors[(i + rIdx) % colors.length]);
+          c.setAttribute("class", "fairy-light");
+          c.style.setProperty("--dur", `${1.8 + ((i + rIdx) % 4) * 0.45}s`);
+          c.style.setProperty("--delay", `${(i * 0.17) % 1.5}s`);
+          el.fairyLayer.appendChild(c);
+        }
+      });
+
+      el.ornamentsLayer.innerHTML = "";
+      ORNAMENTS.forEach((item, idx) => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "ornament");
+        g.setAttribute("tabindex", "0");
+        g.setAttribute("role", "button");
+        g.setAttribute("aria-label", state.lang === "lo" ? item.loTitle : item.enTitle);
+
+        const cap = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        cap.setAttribute("x", item.x - 3);
+        cap.setAttribute("y", item.y - item.r - 4);
+        cap.setAttribute("width", "6");
+        cap.setAttribute("height", "4");
+        cap.setAttribute("rx", "1");
+        cap.setAttribute("fill", "#fde68a");
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", item.x);
+        circle.setAttribute("cy", item.y);
+        circle.setAttribute("r", item.r);
+        circle.setAttribute("fill", item.color);
+        circle.setAttribute("stroke", "rgba(255,255,255,0.45)");
+        circle.setAttribute("stroke-width", "1.2");
+
+        const shine = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        shine.setAttribute("cx", item.x - item.r * 0.32);
+        shine.setAttribute("cy", item.y - item.r * 0.32);
+        shine.setAttribute("r", Math.max(1.8, item.r * 0.24));
+        shine.setAttribute("fill", "rgba(255,255,255,0.65)");
+
+        g.append(cap, circle, shine);
+
+        const selectWish = () => {
+          el.wishTitle.textContent = `✦ ${state.lang === "lo" ? item.loTitle : item.enTitle}`;
+          el.wishText.textContent = state.lang === "lo" ? item.loWish : item.enWish;
+          playSoftChime(523.25 + (idx % 5) * 65);
+        };
+
+        g.addEventListener("click", selectWish);
+        g.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectWish();
+          }
+        });
+
+        el.ornamentsLayer.appendChild(g);
+      });
+    }
+
+    function readUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const lang = params.get("lang");
+      if (lang === "en" || lang === "lo") state.lang = lang;
+
+      const t = I18N[state.lang];
+      state.recipient = (params.get("to") || t.defaultRecipient).slice(0, 60);
+      state.sender = (params.get("from") || t.defaultSender).slice(0, 60);
+      state.message = (params.get("msg") || t.defaultMessage).slice(0, 320);
+    }
+
+    function buildShareUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("to", state.recipient);
+      url.searchParams.set("from", state.sender);
+      url.searchParams.set("msg", state.message);
+      url.searchParams.set("lang", state.lang);
+      return url.toString();
+    }
+
+    function updateShareLinks() {
+      const shareUrl = buildShareUrl();
+      if (window.location.protocol !== "blob:") {
+        try {
+          window.history.replaceState({}, "", shareUrl);
+        } catch (_) {
+          // Ignore History API restrictions in sandboxed/blob previews
+        }
+      }
+
+      const text = `${state.recipient} — ${state.message} (${state.sender}) ${shareUrl}`;
+      el.whatsappShare.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      el.messengerShare.href = `https://www.facebook.com/dialog/send?link=${encodeURIComponent(shareUrl)}&app_id=291494419107518&redirect_uri=${encodeURIComponent(shareUrl)}`;
+    }
+
+    function applyI18n() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        if (t[key]) node.textContent = t[key];
+      });
+
+      el.displayRecipient.textContent = state.recipient;
+      el.displaySender.textContent = state.sender;
+      el.displayMessage.textContent = state.message;
+
+      el.lightModeLabel.textContent = state.lightsOn ? t.lightsOn : t.lightsOff;
+      el.fairyLayer.style.opacity = state.lightsOn ? "1" : "0.12";
+
+      el.musicLabel.textContent = state.musicPlaying ? t.musicOn : t.musicOff;
+      el.wishTitle.textContent = t.starWishTitle;
+      el.wishText.textContent = t.starWishText;
+
+      updateShareLinks();
+      buildTreeLightsAndOrnaments();
+    }
+
+    /**
+     * Web Audio API soft holiday chime synthesizer.
+     */
+    function ensureAudio() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx.state === "suspended") {
+        state.audioCtx.resume();
+      }
+    }
+
+    function playSoftChime(freq = 659.25, duration = 0.65) {
+      try {
+        ensureAudio();
+        const now = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (_) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function startHolidayLoop() {
+      if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.playVideo === "function") {
+        state.ytPlayer.playVideo();
+        return;
+      }
+      // Fallback chime if YouTube player is still loading
+      const notes = [659.25, 659.25, 659.25, 523.25, 659.25, 783.99, 392.0];
+      let idx = 0;
+      playSoftChime(notes[0], 0.8);
+      state.musicTimer = setInterval(() => {
+        idx = (idx + 1) % notes.length;
+        playSoftChime(notes[idx], 0.75);
+      }, 620);
+    }
+
+    function stopHolidayLoop() {
+      if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.pauseVideo === "function") {
+        state.ytPlayer.pauseVideo();
+      }
+      clearInterval(state.musicTimer);
+      state.musicTimer = null;
+    }
+
+    // Event Listeners
+    el.langToggle.addEventListener("click", () => {
+      const prevDefault = I18N[state.lang];
+      const nextLang = state.lang === "lo" ? "en" : "lo";
+      const nextDefault = I18N[nextLang];
+
+      if (state.recipient === prevDefault.defaultRecipient) state.recipient = nextDefault.defaultRecipient;
+      if (state.sender === prevDefault.defaultSender) state.sender = nextDefault.defaultSender;
+      if (state.message === prevDefault.defaultMessage) state.message = nextDefault.defaultMessage;
+
+      state.lang = nextLang;
+      applyI18n();
+    });
+
+    el.musicToggle.addEventListener("click", () => {
+      state.musicPlaying = !state.musicPlaying;
+      el.musicToggle.setAttribute("aria-pressed", String(state.musicPlaying));
+      el.musicIcon.textContent = state.musicPlaying ? "♫" : "♪";
+      if (state.musicPlaying) {
+        startHolidayLoop();
+      } else {
+        stopHolidayLoop();
+      }
+      applyI18n();
+    });
+
+    el.toggleLightsBtn.addEventListener("click", () => {
+      state.lightsOn = !state.lightsOn;
+      applyI18n();
+    });
+
+    el.starTopper.addEventListener("click", () => {
+      const t = I18N[state.lang];
+      el.wishTitle.textContent = t.starWishTitle;
+      el.wishText.textContent = t.starWishText;
+      playSoftChime(880, 0.9);
+    });
+
+    el.copyLinkBtn.addEventListener("click", () => {
+      const shareUrl = buildShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => showToast(I18N[state.lang].copied)).catch(() => fallbackCopy(shareUrl));
+      } else {
+        fallbackCopy(shareUrl);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(I18N[state.lang].copied);
+      } catch (_) {
+        showToast(text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Modal Editor
+    function openEditor() {
+      el.inputRecipient.value = state.recipient;
+      el.inputSender.value = state.sender;
+      el.inputMessage.value = state.message;
+      el.editorModal.classList.remove("hidden");
+      el.editorModal.classList.add("flex");
+      el.inputRecipient.focus();
+    }
+
+    function closeEditor() {
+      el.editorModal.classList.add("hidden");
+      el.editorModal.classList.remove("flex");
+    }
+
+    el.openEditorBtn.addEventListener("click", openEditor);
+    el.closeEditorBtn.addEventListener("click", closeEditor);
+    el.editorModal.addEventListener("click", (e) => {
+      if (e.target === el.editorModal) closeEditor();
+    });
+
+    el.resetDefaultsBtn.addEventListener("click", () => {
+      const t = I18N[state.lang];
+      el.inputRecipient.value = t.defaultRecipient;
+      el.inputSender.value = t.defaultSender;
+      el.inputMessage.value = t.defaultMessage;
+    });
+
+    el.editorForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.recipient = el.inputRecipient.value.trim() || I18N[state.lang].defaultRecipient;
+      state.sender = el.inputSender.value.trim() || I18N[state.lang].defaultSender;
+      state.message = el.inputMessage.value.trim() || I18N[state.lang].defaultMessage;
+      applyI18n();
+      closeEditor();
+      showToast(I18N[state.lang].copied.replace("ຄັດລອກລິ້ງ", "ອັບເດດກາດ").replace("link copied", "card updated"));
+    });
+
+    /**
+     * Responsive Snowfall Canvas.
+     */
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      snowCanvas.width = window.innerWidth * dpr;
+      snowCanvas.height = window.innerHeight * dpr;
+      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initFlakes() {
+      const count = window.innerWidth < 640 ? 42 : 80;
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.2 + Math.random() * 2.8,
+        speedY: 0.5 + Math.random() * 1.15,
+        drift: (Math.random() - 0.5) * 0.6,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+    }
+
+    function renderSnow() {
+      snowCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const f of flakes) {
+        f.y += f.speedY;
+        f.x += f.drift + Math.sin(f.y * 0.012) * 0.25;
+        if (f.y > window.innerHeight + 10) {
+          f.y = -10;
+          f.x = Math.random() * window.innerWidth;
+        }
+        if (f.x < -10) f.x = window.innerWidth + 10;
+        if (f.x > window.innerWidth + 10) f.x = -10;
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        snowCtx.fill();
+      }
+      requestAnimationFrame(renderSnow);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeSnow();
+      initFlakes();
+    });
+
+    // Boot
+    readUrlParams();
+    applyI18n();
+    resizeSnow();
+    initFlakes();
+    renderSnow();
+  </script>
+</body>
+</html>
