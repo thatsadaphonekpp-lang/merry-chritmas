@@ -583,13 +583,13 @@
       state.ytPlayer = new YT.Player("yt-player", {
         height: "1",
         width: "1",
-        videoId: "xwy5XKS5mb4",
+        videoId: "k0Z-nlQhNwI",
         playerVars: {
           autoplay: 0,
           controls: 0,
-          start: 75,
+          start: 93,
           loop: 1,
-          playlist: "xwy5XKS5mb4",
+          playlist: "k0Z-nlQhNwI",
           modestbranding: 1,
           playsinline: 1
         },
@@ -818,14 +818,22 @@
     }
 
 function startHolidayLoop() {
-  const hookSec = 75;
+  const hookSec = 93;
   if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.playVideo === "function") {
-    if (typeof state.ytPlayer.seekTo === "function") {
-      state.ytPlayer.seekTo(hookSec, true);
+    const playerState = typeof state.ytPlayer.getPlayerState === "function"
+      ? state.ytPlayer.getPlayerState()
+      : -1;
+
+    // If not yet playing, seek to hook then play; if already cued/paused after a seek, just play
+    if (playerState === -1 || playerState === 5) {
+      if (typeof state.ytPlayer.seekTo === "function") {
+        state.ytPlayer.seekTo(hookSec, true);
+      }
     }
     state.ytPlayer.playVideo();
     return;
   }
+
   // Fallback chime if YouTube player is still loading
   const notes = [659.25, 659.25, 659.25, 523.25, 659.25, 783.99, 392.0];
   let idx = 0;
