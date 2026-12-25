@@ -583,13 +583,13 @@
       state.ytPlayer = new YT.Player("yt-player", {
         height: "1",
         width: "1",
-        videoId: "k0Z-nlQhNwI",
+        videoId: "nlR0MkrRklg",
         playerVars: {
           autoplay: 0,
           controls: 0,
-          start: 93,
+          start: 130,
           loop: 1,
-          playlist: "k0Z-nlQhNwI",
+          playlist: "nlR0MkrRklg",
           modestbranding: 1,
           playsinline: 1
         },
@@ -818,13 +818,12 @@
     }
 
 function startHolidayLoop() {
-  const hookSec = 93;
+  const hookSec = 130;
   if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.playVideo === "function") {
     const playerState = typeof state.ytPlayer.getPlayerState === "function"
       ? state.ytPlayer.getPlayerState()
       : -1;
 
-    // If not yet playing, seek to hook then play; if already cued/paused after a seek, just play
     if (playerState === -1 || playerState === 5) {
       if (typeof state.ytPlayer.seekTo === "function") {
         state.ytPlayer.seekTo(hookSec, true);
